@@ -1,0 +1,69 @@
+import getpass
+import random
+import string
+
+def choose_secret(use_random=False, length=6):
+   
+    if use_random:
+        chars = string.ascii_letters + string.digits
+        return ''.join(random.choice(chars) for _ in range(length))
+    
+    return "OpenSesame"
+
+def give_hint(secret, revealed_chars=2):
+    if revealed_chars <= 0:
+        return '*' * len(secret)
+    return secret[:revealed_chars] + '*' * (len(secret) - revealed_chars)
+
+def play_game(secret, max_attempts=5, allow_hint=True):
+    print("Welcome to the Password Guessing Game!")
+    print(f"You have {max_attempts} attempts to guess the secret password.")
+    if allow_hint:
+        print("Type 'hint' during a guess to reveal a partial hint (uses one attempt).")
+
+    attempts = 0
+    while attempts < max_attempts:
+        attempts += 1
+        remaining = max_attempts - attempts + 1
+        prompt = f"Attempt {attempts}/{max_attempts} - Enter password: "
+        try:
+            guess = getpass.getpass(prompt)
+        except Exception:
+            guess = input(prompt)
+
+        if allow_hint and guess.lower() == "hint"  
+            print("Hint:", give_hint(secret, revealed_chars=2))
+            if remaining - 1 > 0:
+                print(f"{remaining - 1} attempts remaining.")
+            continue
+
+        # Basic input validation
+        if not guess:
+            print("You entered an empty guess. That still counts as an attempt.")
+            continue
+
+        # Check guess
+        if guess == secret:
+            print("Correct! You guessed the password. Congratulations!")
+            return True
+
+        # Providefeedback
+        if len(guess) == len(secret):
+            print("Incorrect, but your guess length is correct.")
+        else:
+            print("Incorrect. Guess length does not match the secret.")
+        if remaining - 1 > 0:
+            print(f"{remaining - 1} attempts remaining.")
+    print("Game over. You've used all attempts.")
+    print("The secret was:", secret)
+    return False
+
+if __name__ == "__main__":
+    
+    USE_RANDOM_SECRET = False   
+    RANDOM_LENGTH = 6
+    MAX_ATTEMPTS = 5
+    ALLOW_HINT = True
+
+    secret_password = choose_secret(use_random=USE_RANDOM_SECRET, length=RANDOM_LENGTH)
+    play_game(secret_password, max_attempts=MAX_ATTEMPTS, allow_hint=ALLOW_HINT)
